@@ -400,9 +400,9 @@ class JourneyBase:
 class CoverageJourneyTests(JourneyBase, unittest.TestCase):
     def test_one_identity_reaches_every_qualifying_contract_through_the_real_worker(self):
         from scripts.fake_provider import FakeProvider
-        from test_execution import spawn_at
+        from test_execution import spawn_worker_at
         provider = FakeProvider().start(); self.addCleanup(provider.stop)
-        client = spawn_at(self.time, "fake:127.0.0.1:%d" % provider.server_port); self.addCleanup(client.close)
+        client = spawn_worker_at("fake:127.0.0.1:%d" % provider.server_port, NOW); self.addCleanup(client.close)
         self.connect(client)
         self.flow_act("plan")
         self.assertEqual({b: self.plan()[b]["state"] for b in SENDING},

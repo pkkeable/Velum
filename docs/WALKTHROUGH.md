@@ -83,7 +83,8 @@ Do not connect an account, send mail or import calendar events during this lane.
 
 ### Acceptance evidence
 
-Native validation status: **narrow native checks run; owner acceptance pending**.
+Native validation status:
+**narrow native checks run; owner acceptance recorded on the v0.5.2 release**.
 Record the exact source SHA and package hash before starting. If either
 changes, do not carry the result forward without reviewing and retesting the delta.
 
