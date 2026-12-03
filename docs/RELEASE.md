@@ -1,4 +1,4 @@
-# Release 0.5.2
+# Release 0.5.3
 
 This is a **synthetic technical preview**, not an approval for personal-data use.
 Version consistency does not establish security or live broker capability. The
@@ -7,9 +7,24 @@ and [review gates](SECURITY_REVIEW.md) describe the supported boundary.
 
 The build backend remains pinned to setuptools 84.1.0, which fixes
 [GHSA-xmj3-9gf7-h52w](https://github.com/advisories/GHSA-xmj3-9gf7-h52w),
-a legacy Windows wheel-installation path issue. This patch updates reviewer
-documentation, release metadata and repository scanner checks; application
-behavior and the synthetic boundary are unchanged.
+a legacy Windows wheel-installation path issue.
+
+## Changes in 0.5.3
+
+- Source re-review on December 3, 2026: Apollo, Cognism, Lusha and ContactOut
+  matched their official sources and carry refreshed review dates. Hunter and
+  Epsilon changed and stay paused pending owner decisions
+  [#5](https://github.com/pkkeable/Velum/issues/5) and
+  [#6](https://github.com/pkkeable/Velum/issues/6). See the
+  [source reviews](SOURCE_REVIEWS.md).
+- Behavior tests pin review dates, including in the real worker process. The
+  [security claim map](SECURITY_VALIDATION.md) notes that the full worker journey
+  runs with a pinned clock and names the test in which a real worker past a
+  contract's review window refuses the send.
+- The README shows a looping demo GIF of the macOS workspace on fictional data,
+  attached to this release as `velum-demo.gif`.
+
+Route data and tests changed; the synthetic boundary is unchanged.
 
 ## Reproduce the artifacts
 
@@ -26,8 +41,8 @@ mkdir "$VELUM_BUILD/source" "$VELUM_BUILD/dist"
 git archive HEAD | tar -x -C "$VELUM_BUILD/source"
 export SOURCE_DATE_EPOCH=1792972800
 "$VELUM_BUILD/env/bin/python" -m build --no-isolation --outdir "$VELUM_BUILD/dist" "$VELUM_BUILD/source"
-python3 -m scripts.check_distribution "$VELUM_BUILD/dist/privacy_cleanup_local-0.5.2-py3-none-any.whl"
-python3 -m scripts.check_installed "$VELUM_BUILD/dist/privacy_cleanup_local-0.5.2-py3-none-any.whl"
+python3 -m scripts.check_distribution "$VELUM_BUILD/dist/privacy_cleanup_local-0.5.3-py3-none-any.whl"
+python3 -m scripts.check_installed "$VELUM_BUILD/dist/privacy_cleanup_local-0.5.3-py3-none-any.whl"
 ```
 
 Repeat from a second fresh source copy and compare wheel SHA-256 with the release's
@@ -60,7 +75,8 @@ on macOS 27.0.1 / Python 3.12.15:
 
 These builder checks preceded the final tag and do not satisfy owner acceptance
 or separate QA against a final release candidate. Native validation status:
-**narrow native checks run; owner acceptance recorded on the v0.5.2 release**.
+**narrow native checks run; owner acceptance recorded on the previous release and
+not repeated for this patch**.
 The [native acceptance procedure](WALKTHROUGH.md#native-macos-acceptance)
 defines the acceptance checks and evidence format.
 
