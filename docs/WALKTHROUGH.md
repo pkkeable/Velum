@@ -45,12 +45,12 @@ entry. An encrypted record is a separate opt-in and can trigger a Keychain promp
 
 Enter a fictional adult identity: Avery Example, an email under `example.invalid`,
 and California as current residence. Tick the reachable-email and adult-self checkboxes.
-California enables four email routes plus Epsilon manual preparation; Hunter is excluded.
+California enables four email routes; Epsilon and Hunter are shown as paused for source review.
 Do not connect Gmail or open mail handoffs. Build the batch, prepare ready requests,
 inspect each recipient/body, approve individually, then choose the local simulated
-sender. Compare the history against the saved exact messages. Change residence to
-Texas and mark the fictional email as Work to exercise Hunter's provisional route;
-Lusha becomes unavailable. Prior history keeps its original disclosure.
+sender. Compare the history against the saved exact messages. Changing residence to
+Texas makes Lusha unavailable; prior history keeps its original disclosure. Hunter's
+provisional route stays paused pending owner decision [#5](https://github.com/pkkeable/Velum/issues/5).
 
 Stop both servers with Ctrl+C. Session-only records disappear at application level;
 OS memory and swap are outside that guarantee. Temporary saved records and virtual
@@ -84,7 +84,8 @@ Do not connect an account, send mail or import calendar events during this lane.
 ### Acceptance evidence
 
 Native validation status:
-**narrow native checks run; owner acceptance recorded on the v0.5.2 release**.
+**narrow native checks run.** Owner acceptance was recorded for the previous release
+and has not been repeated for this patch.
 Record the exact source SHA and package hash before starting. If either
 changes, do not carry the result forward without reviewing and retesting the delta.
 
