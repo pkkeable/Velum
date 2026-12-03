@@ -7,7 +7,8 @@ reviews do not certify this release. Real-data use, account connection and broke
 sending require separate boundary review and authorization. No live removal claim
 is made. See the [review scope](docs/SECURITY_REVIEW.md).
 
-Native validation status: **narrow native checks run; owner acceptance pending**.
+Native validation status:
+**narrow native checks run; owner acceptance recorded on the v0.5.2 release**.
 See the [native acceptance procedure](docs/WALKTHROUGH.md#native-macos-acceptance).
 
 ## Reporting a vulnerability

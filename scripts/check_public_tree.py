@@ -32,6 +32,7 @@ PUBLIC_FILES = {
     'docs/ROADMAP.md',
     'docs/SECURITY_REVIEW.md',
     'docs/SECURITY_VALIDATION.md',
+    'docs/SOURCE_REVIEWS.md',
     'docs/THREAT_MODEL.md',
     'docs/WALKTHROUGH.md',
     'fixtures/__init__.py',

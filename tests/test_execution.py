@@ -23,6 +23,7 @@ from privacy_cleanup.execution import Execution
 from privacy_cleanup.worker import FakeTransport, Worker
 from privacy_cleanup.workflow import Workflow
 from scripts.fake_provider import FakeProvider
+from test_coverage import TEST_CHECKED, pinned_review_dates
 from test_private import FAST, MemoryKeys, PASS, PROFILE, TMP
 import test_private
 
@@ -50,16 +51,21 @@ class StubWorker:
 
 
 def spawn_worker_at(spec, now):
-    """The real WorkerClient.spawn, with the worker process's wall clock frozen at `now`.
+    """The real WorkerClient.spawn, with the worker process's wall clock frozen at `now` and its
+    contract review dates pinned to TEST_CHECKED, as pinned_review_dates does in this process.
 
-    The isolated worker re-checks each contract's review window against its own clock, which the
-    in-process `clock=` cannot reach. Only the `-c` bootstrap gains a time.time override; the
-    interpreter flags, empty environment and inherited socket stay exactly as spawn sets them."""
+    The isolated worker re-checks each contract's review window against its own clock and its own
+    copy of the contracts, which in-process patches cannot reach. Only the `-c` bootstrap gains
+    these overrides; the interpreter flags, empty environment and inherited socket stay exactly
+    as spawn sets them."""
     real_popen = subprocess.Popen
+    pin = ("import time, sys; time.time = lambda: %r; sys.path.insert(0, sys.argv[1]); "
+           "from privacy_cleanup import contracts as _c; "
+           "[_c.CONTRACTS[k].update(checked=v) for k, v in %r.items()]; " % (now, TEST_CHECKED))
 
     def popen(args, **kwargs):
         code = args.index("-c") + 1
-        args = args[:code] + ["import time; time.time = lambda: %r; %s" % (now, args[code])] + args[code + 1:]
+        args = args[:code] + [pin + args[code]] + args[code + 1:]
         return real_popen(args, **kwargs)
 
     with patch.object(subprocess, "Popen", popen):
@@ -120,6 +126,7 @@ class RecordingTransport:
         return {"outcome": "accepted", "reason": "provider_accepted", "provider_message_id": "rec-%d" % len(self.messages)}
 
 
+@pinned_review_dates
 class WorkerTests(unittest.TestCase):
     def envelope(self, **changes):
         item = contracts.contract(APOLLO)
@@ -199,6 +206,7 @@ print('guarded')
         self.assertFalse(Path(target).exists())
 
 
+@pinned_review_dates
 class ExecutionTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory(dir=TMP); self.addCleanup(self.tmp.cleanup)
@@ -596,6 +604,7 @@ class ExecutionTests(unittest.TestCase):
             self.assertEqual(len(self.worker.envelopes), 1)
 
 
+@pinned_review_dates
 class ExecutionHTTPTests(unittest.TestCase):
     stop = test_private.PrivateHTTPTests.stop
     request = test_private.PrivateHTTPTests.request

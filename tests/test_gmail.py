@@ -28,6 +28,7 @@ from privacy_cleanup.execution import Execution
 from privacy_cleanup.worker import GmailTransport, id_token_email, mime, transport_for
 from privacy_cleanup.workflow import Workflow
 from scripts.fake_provider import FakeGoogle
+from test_coverage import pinned_review_dates
 from test_private import FAST, MemoryKeys, PASS, PROFILE, TMP
 import test_private
 
@@ -151,6 +152,7 @@ print('pinned')
         self.assertEqual(result.stdout.strip(), "pinned")
 
 
+@pinned_review_dates
 class ConnectorTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory(dir=TMP); self.addCleanup(self.tmp.cleanup)

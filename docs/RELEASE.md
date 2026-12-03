@@ -62,7 +62,7 @@ These builder checks preceded the final tag and do not satisfy owner acceptance
 or separate QA against a final release candidate. Native validation status:
 **narrow native checks run; owner acceptance recorded on the v0.5.2 release**.
 The [native acceptance procedure](WALKTHROUGH.md#native-macos-acceptance)
-defines the remaining checks and evidence format.
+defines the acceptance checks and evidence format.
 
 These checks do not cover actual OS sleep/wake, every browser lifecycle, power loss,
 real Google integration or broker submissions. Those remain unverified. No real-data
