@@ -49,6 +49,23 @@ class StubWorker:
         return self.results[min(len(self.envelopes), len(self.results)) - 1]
 
 
+def spawn_worker_at(spec, now):
+    """The real WorkerClient.spawn, with the worker process's wall clock frozen at `now`.
+
+    The isolated worker re-checks each contract's review window against its own clock, which the
+    in-process `clock=` cannot reach. Only the `-c` bootstrap gains a time.time override; the
+    interpreter flags, empty environment and inherited socket stay exactly as spawn sets them."""
+    real_popen = subprocess.Popen
+
+    def popen(args, **kwargs):
+        code = args.index("-c") + 1
+        args = args[:code] + ["import time; time.time = lambda: %r; %s" % (now, args[code])] + args[code + 1:]
+        return real_popen(args, **kwargs)
+
+    with patch.object(subprocess, "Popen", popen):
+        return WorkerClient.spawn(spec)
+
+
 def synthetic_contract(key, broker, regions=None):
     item = copy.deepcopy(contracts.CONTRACTS[APOLLO])
     item.update(id=key, broker=broker, recipient="privacy@" + broker + ".invalid",
@@ -234,7 +251,7 @@ class ExecutionTests(unittest.TestCase):
 
     def test_end_to_end_with_the_real_worker_process_and_fake_provider(self):
         provider = FakeProvider().start(); self.addCleanup(provider.stop)
-        client = WorkerClient.spawn("fake:127.0.0.1:%d" % provider.server_port); self.addCleanup(client.close)
+        client = spawn_worker_at("fake:127.0.0.1:%d" % provider.server_port, NOW); self.addCleanup(client.close)
         self.connect(client)
         self.flow_act("plan")
         plan = {p["broker"]: p["state"] for p in self.state()["workflow"]["plan"]}
@@ -272,7 +289,7 @@ class ExecutionTests(unittest.TestCase):
 
     def test_unresponsive_worker_is_uncertain_and_never_reused(self):
         provider = FakeProvider(mode="hang", hang_seconds=3).start(); self.addCleanup(provider.stop)
-        client = WorkerClient.spawn("fake:127.0.0.1:%d" % provider.server_port); self.addCleanup(client.close)
+        client = spawn_worker_at("fake:127.0.0.1:%d" % provider.server_port, NOW); self.addCleanup(client.close)
         real_send = client.send
         client.send = lambda envelope, timeout=None: real_send(envelope, timeout=1)
         self.connect(client)
@@ -282,6 +299,17 @@ class ExecutionTests(unittest.TestCase):
         self.assertFalse(client.available)
         self.assertEqual(self.case()["execution_status"], "uncertain")
         self.assertFalse(self.state()["sender"]["configured"])
+
+    def test_real_worker_refuses_a_contract_past_its_review_window(self):
+        # The owner-side clock stays inside the window, so only the worker's own check can refuse.
+        provider = FakeProvider().start(); self.addCleanup(provider.stop)
+        client = spawn_worker_at("fake:127.0.0.1:%d" % provider.server_port, NOW + 31 * 86400)
+        self.addCleanup(client.close)
+        self.connect(client)
+        self.ready()
+        result = self.send()["send_result"]
+        self.assertEqual((result["outcome"], result["reason"]), ("not_sent", "refused_source_review_due"))
+        self.assertEqual(provider.received, [])
 
     def test_double_click_and_concurrent_dispatch_send_once(self):
         self.connect(StubWorker(delay=0.3))
