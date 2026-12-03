@@ -25,18 +25,46 @@ def at(day):
     return datetime.fromisoformat(day + "T12:00:00+00:00").timestamp()
 
 
-NOW = at("2026-10-09")  # Latest contract check date.
+NOW = at("2026-10-09")  # Latest check date in TEST_CHECKED.
 DAY = 86400
+# The review dates the behavior tests were written against. Each route's real date moves on its
+# own schedule as its source is re-reviewed, so behavior tests pin these instead; the evidence
+# and documentation tests below still read the real dates.
+TEST_CHECKED = {"apollo-delete-v1": "2026-10-08", "cognism-delete-v1": "2026-10-08",
+                "lusha-erasure-v1": "2026-10-08", "contactout-erasure-v1": "2026-10-09",
+                "hunter-delete-v1": "2026-10-09"}
+CATALOG_CHECKED = "2026-10-07"  # The manual routes' shared research date.
+
+
+def pin_review_dates(test):
+    """Pin every contract and route review date to TEST_CHECKED until `test` ends."""
+    pins = [patch.dict(contracts.CONTRACTS[key], {"checked": day}) for key, day in TEST_CHECKED.items()]
+    pins += [patch.dict(item, {"checked": TEST_CHECKED.get(item.get("contract"), CATALOG_CHECKED)})
+             for item in routes.ROUTES.values() if item["checked"]]
+    for pin in pins:
+        pin.start()
+        test.addCleanup(pin.stop)
+
+
+def pinned_review_dates(cls):
+    """Class decorator: each test runs with pin_review_dates applied before its own setUp."""
+    setup = cls.setUp
+
+    def setUp(self):
+        pin_review_dates(self)
+        setup(self)
+    cls.setUp = setUp
+    return cls
 SENDING = {"apollo": "apollo-delete-v1", "cognism": "cognism-delete-v1", "lusha": "lusha-erasure-v1",
            "contactout": "contactout-erasure-v1", "hunter": "hunter-delete-v1"}
 # Content digest of every contract revision. Any edit (recipient, wording, jurisdiction, dates or
 # sources) must bump the version, add a "changes" entry and a new digest here; the version bump
 # invalidates approvals of the old revision. A pinned recipient is never edited silently.
 PINNED = {
-    "apollo-delete-v1": (2, "169a7609a3d3b88f875d1cb46ad566e5728c8b47da6e6a27d8e5799f94d9b8db"),
-    "cognism-delete-v1": (1, "14a9e91a695b037547348a0c3ade3214b22e92eeda4711f11d9f43c61a76837e"),
-    "lusha-erasure-v1": (1, "7c8a4a2bfdb6f49c77b890733c0cba27d11c2f34601cfe5df0d25f1ee0230e3c"),
-    "contactout-erasure-v1": (1, "ee4acd6f6b99cc8c011807e44a738a72b4a6c4a2211ed544d70313e75f2002ae"),
+    "apollo-delete-v1": (3, "a2bab66fde2da3fcb3bb96a2128c160c99f2d1b5eccdd9da3d292438e5e8f6e1"),
+    "cognism-delete-v1": (2, "58f136eb7b6a1180e38d20d13aacbbffd59b3541f3ea65f9cc54ba95884510a6"),
+    "lusha-erasure-v1": (2, "a7568860192443eacf181155d51308a3bc77a7b6f746a86fe13e5090b071e7b5"),
+    "contactout-erasure-v1": (2, "315c04712f27a123131717b22e0e0c6fcdd4ba3917963d0e6954d528647fb0a7"),
     "hunter-delete-v1": (3, "97bbd3751451f9690b0d53e18c66ed7b0bd87ad5d840ed80789f3344b2d98106"),
     "self-test-v1": (1, "b1bf2b934208eba92288a5db5a1ff39725daf0db417d62e6ceacbabe5b800943"),
 }
@@ -222,6 +250,7 @@ class CoverageLineTests(unittest.TestCase):
         self.assertEqual(item["source_digest"], digest(routes.route("hunter")))
 
 
+@pinned_review_dates
 class FreshnessTests(unittest.TestCase):
     def test_freshness_explains_why_a_route_is_paused(self):
         item = contracts.contract("cognism-delete-v1")
@@ -267,7 +296,8 @@ class FreshnessTests(unittest.TestCase):
         with patch.dict(contracts.CONTRACTS, {"cognism-delete-v1": stale}):
             replies = [worker.handle(envelope(n, cid)) for n, cid in enumerate(SENDING.values(), 1)]
         self.assertEqual([r["reason"] for r in replies], ["provider_accepted", "refused_source_review_due"] + ["provider_accepted"] * 3)
-        self.assertEqual(worker.handle(envelope(6, "lusha-erasure-v1", version=2))["reason"], "refused_contract_changed")
+        later = contracts.CONTRACTS["lusha-erasure-v1"]["version"] + 1  # A revision this worker does not have.
+        self.assertEqual(worker.handle(envelope(6, "lusha-erasure-v1", version=later))["reason"], "refused_contract_changed")
         self.assertEqual(worker.handle(envelope(8, "hunter-delete-v1", version=1))["reason"], "refused_contract_changed")
         bad = envelope(7, "cognism-delete-v1")
         bad["envelope"]["fields"]["us_state"] = "New York"
@@ -323,6 +353,7 @@ class GmailGateTests(unittest.TestCase):
                                  {"outcome": "not_sent", "reason": "refused_broker_sending_disabled"})
 
 
+@pinned_review_dates
 class JourneyBase:
     """A synthetic memory-key vault, a stub sender and helpers shared by the journey tests."""
     def setUp(self):
@@ -501,16 +532,17 @@ class CoverageJourneyTests(JourneyBase, unittest.TestCase):
 
     def test_a_contract_version_bump_invalidates_only_that_routes_approval(self):
         self.ready(*CA_ROUTES)
-        bumped = dict(contracts.CONTRACTS["lusha-erasure-v1"], version=2)
+        later = contracts.CONTRACTS["lusha-erasure-v1"]["version"] + 1
+        bumped = dict(contracts.CONTRACTS["lusha-erasure-v1"], version=later)
         with patch.dict(contracts.CONTRACTS, {"lusha-erasure-v1": bumped}):
             self.assertEqual({b: self.case(b)["execution_status"] for b in CA_ROUTES},
                              dict(dict.fromkeys(CA_ROUTES, "approved"), lusha="invalidated"))
             self.run_("prepare", "lusha", drop_acknowledged=False)
             job = self.case("lusha")["execution"]
-            self.assertEqual((job["contract_version"], job["contract"]["version"]), (2, 2))
+            self.assertEqual((job["contract_version"], job["contract"]["version"]), (later, later))
             self.run_("approve", "lusha", fingerprint=job["fingerprint"], acknowledged=True)
             self.run_("dispatch", "lusha", fingerprint=job["fingerprint"])
-        self.assertEqual([(e["contract_id"], e["contract_version"]) for e in self.worker.envelopes], [("lusha-erasure-v1", 2)])
+        self.assertEqual([(e["contract_id"], e["contract_version"]) for e in self.worker.envelopes], [("lusha-erasure-v1", later)])
 
     def test_submissions_show_each_email_as_stored_never_as_today(self):
         self.ready("cognism", "apollo")
@@ -526,7 +558,8 @@ class CoverageJourneyTests(JourneyBase, unittest.TestCase):
             case = next(c for c in self.cases._load() if c["broker"] == "apollo")
             del case["execution"]["contract"]
             self.cases._save(case)
-        changed = dict(contracts.CONTRACTS["cognism-delete-v1"], version=2, purpose="A later, different purpose")
+        stored = contracts.CONTRACTS["cognism-delete-v1"]["version"]  # The revision the email was sent under.
+        changed = dict(contracts.CONTRACTS["cognism-delete-v1"], version=stored + 1, purpose="A later, different purpose")
         with patch.dict(contracts.CONTRACTS, {"cognism-delete-v1": changed}):
             history = self.cases.submissions(self.session)
         emails = {e["broker"]: e for e in history["emails"]}
@@ -536,7 +569,7 @@ class CoverageJourneyTests(JourneyBase, unittest.TestCase):
         self.assertIn("Name: " + NAME, cognism["message"]["body"])
         self.assertIn("California", cognism["message"]["body"])
         self.assertEqual((cognism["contract"]["version"], cognism["contract"]["purpose"]),
-                         (1, contracts.CONTRACTS["cognism-delete-v1"]["purpose"]))
+                         (stored, contracts.CONTRACTS["cognism-delete-v1"]["purpose"]))
         self.assertEqual((cognism["status"], cognism["result"]["outcome"]), ("transport_accepted", "accepted"))
         self.assertEqual(cognism["selected"], ["email", "full_name", "us_state"])
         self.assertIsNone(emails["apollo"]["contract"], "An older entry shows no contract rather than today's")

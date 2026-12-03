@@ -12,10 +12,12 @@ from privacy_cleanup.vault import Vault, SessionVault
 from privacy_cleanup.cases import Cases
 from privacy_cleanup.execution import Execution
 from privacy_cleanup.domain import RuleError
+from test_coverage import pinned_review_dates
 from test_private import MemoryKeys, PROFILE, PASS, FAST, TMP
 from test_privacy_modes import connect
 SECRET = 'synthetic backup recovery secret'
 
+@pinned_review_dates
 class RecoveryTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory(dir=TMP); self.addCleanup(self.tmp.cleanup)
