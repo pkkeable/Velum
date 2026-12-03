@@ -34,7 +34,7 @@ _STATE_KEYS = {**{code.casefold(): code for code in US_STATES}, **{name.casefold
 
 CONTRACTS = {
     "apollo-delete-v1": {
-        "id": "apollo-delete-v1", "version": 2, "broker": "apollo",
+        "id": "apollo-delete-v1", "version": 3, "broker": "apollo",
         "entity": "Apollo.io (ZenLeads Inc.)", "method": "owner_email",
         # Reviewed recipient, pinned from the official policy. See docs/COVERAGE.md.
         "recipient": "privacy@apollo.io",
@@ -58,7 +58,7 @@ CONTRACTS = {
                  "information needed to honor this request on a suppression list.\n\n"
                  "Thank you,\n"
                  "{full_name}\n"),
-        "checked": "2026-10-08", "source_date": "2026-08-10",
+        "checked": "2026-12-03", "source_date": "2026-08-10",
         "sources": ["https://www.apollo.io/privacy-policy"],
         "verification": "Apollo says it may verify identity and authority. Any verification message arrives in "
                         "your own inbox; handle it there. Velum never reads your mailbox.",
@@ -69,10 +69,14 @@ CONTRACTS = {
                     {"version": 2, "checked": "2026-10-08",
                      "summary": "Wording only: \"making this request for myself\" replaces \"sending this request "
                                 "myself\", which stays true when Velum sends the approved email from your account. "
-                                "Sources were not re-checked."}],
+                                "Sources were not re-checked."},
+                    {"version": 3, "checked": "2026-12-03",
+                     "summary": "Source re-checked: the privacy policy (last updated August 10, 2026) still offers a Right to "
+                                "Delete without a jurisdiction limit, takes requests at this address and may verify identity and "
+                                "authority. No change to recipient, purpose, jurisdiction, fields or template."}],
     },
     "cognism-delete-v1": {
-        "id": "cognism-delete-v1", "version": 1, "broker": "cognism",
+        "id": "cognism-delete-v1", "version": 2, "broker": "cognism",
         "entity": "Cognism Limited and its U.S. affiliates", "method": "owner_email",
         # Reviewed recipient, pinned from the official US notice. See docs/COVERAGE.md.
         "recipient": "privacy@cognism.com",
@@ -97,7 +101,7 @@ CONTRACTS = {
                  "verify my identity or to find my record, please reply to this address.\n\n"
                  "Thank you,\n"
                  "{full_name}\n"),
-        "checked": "2026-10-08", "source_date": "2026-10-06",
+        "checked": "2026-12-03", "source_date": "2026-10-06",
         "sources": ["https://www.cognism.com/en/us-privacy-policy"],
         "verification": "Cognism says it will verify your identity where the law requires and may ask for more "
                         "information to match its records. Any request arrives in your own inbox; Velum never reads it.",
@@ -105,10 +109,14 @@ CONTRACTS = {
                       "Cognism's acknowledgment, completed verification or deletion. Cognism counts requests with no "
                       "information found or no verified identity as denied, so record its actual wording.",
         "changes": [{"version": 1, "checked": "2026-10-08",
-                     "summary": "First contract, from the US State-Specific Privacy Notice version October 6, 2026."}],
+                     "summary": "First contract, from the US State-Specific Privacy Notice version October 6, 2026."},
+                    {"version": 2, "checked": "2026-12-03",
+                     "summary": "Source re-checked: the US State-Specific Privacy Notice (version October 6, 2026) still gives "
+                                "California residents a right to deletion, names the same eight other states and lists this "
+                                "address. No change to recipient, purpose, jurisdiction, fields or template."}],
     },
     "lusha-erasure-v1": {
-        "id": "lusha-erasure-v1", "version": 1, "broker": "lusha",
+        "id": "lusha-erasure-v1", "version": 2, "broker": "lusha",
         "entity": "Lusha Systems Inc. and Lusha Systems Ltd. (joint controllers of contact data)", "method": "owner_email",
         # Reviewed recipient, read from the official notice in a normal browser. See docs/COVERAGE.md.
         "recipient": "privacy@lusha.com",
@@ -132,7 +140,7 @@ CONTRACTS = {
                  "identity, please send the verification link to this address.\n\n"
                  "Thank you,\n"
                  "{full_name}\n"),
-        "checked": "2026-10-08", "source_date": "2026-09",  # The notice gives a month, not a day.
+        "checked": "2026-12-03", "source_date": "2026-09",  # The notice gives a month, not a day.
         "sources": ["https://www.lusha.com/legal/privacy-notice/"],
         "verification": "Lusha says it will send a link to verify your email address and may ask for more "
                         "information to verify your identity. Handle it in your own inbox; Velum never reads it.",
@@ -140,10 +148,14 @@ CONTRACTS = {
                       "Lusha's acknowledgment, completed verification or erasure. Lusha may keep data it has legal or "
                       "legitimate reasons to retain; record its actual wording.",
         "changes": [{"version": 1, "checked": "2026-10-08",
-                     "summary": "First contract, from the Privacy Notice last updated September 2026; California only."}],
+                     "summary": "First contract, from the Privacy Notice last updated September 2026; California only."},
+                    {"version": 2, "checked": "2026-12-03",
+                     "summary": "Source re-checked: the Privacy Notice (last updated September 2026) still lets California "
+                                "residents email this address, directs other requests to the Privacy Center and sends an email "
+                                "verification link. No change to recipient, purpose, jurisdiction, fields or template."}],
     },
     "contactout-erasure-v1": {
-        "id": "contactout-erasure-v1", "version": 1, "broker": "contactout",
+        "id": "contactout-erasure-v1", "version": 2, "broker": "contactout",
         "entity": "ContactOut Limited", "method": "owner_email",
         # Reviewed recipient, read from the official data-subject page in a normal browser. It is
         # ContactOut's general support inbox, which the page names for every data-protection right.
@@ -168,7 +180,7 @@ CONTRACTS = {
                  "identity, please reply to this address.\n\n"
                  "Thank you,\n"
                  "{full_name}\n"),
-        "checked": "2026-10-09", "source_date": "2024-06-25",
+        "checked": "2026-12-03", "source_date": "2024-06-25",
         "sources": ["https://contactout.com/privacy_data_subjects"],
         "verification": "ContactOut asks for enough information to verify that you are the person concerned and a "
                         "clear description of the request. Any follow-up arrives in your own inbox; Velum never reads it.",
@@ -176,7 +188,11 @@ CONTRACTS = {
                       "ContactOut's acknowledgment, completed verification or erasure. ContactOut says it has one "
                       "month to respond; record its actual wording.",
         "changes": [{"version": 1, "checked": "2026-10-09",
-                     "summary": "First contract, from the Privacy Data Subjects policy last updated June 25, 2024."}],
+                     "summary": "First contract, from the Privacy Data Subjects policy last updated June 25, 2024."},
+                    {"version": 2, "checked": "2026-12-03",
+                     "summary": "Source re-checked: the Privacy Data Subjects policy (last updated June 25, 2024) still lists "
+                                "erasure without a jurisdiction limit and names this address, including for California. No change "
+                                "to recipient, purpose, jurisdiction, fields or template."}],
     },
     "hunter-delete-v1": {
         "id": "hunter-delete-v1", "version": 3, "broker": "hunter",

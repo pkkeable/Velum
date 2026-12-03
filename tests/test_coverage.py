@@ -61,10 +61,10 @@ SENDING = {"apollo": "apollo-delete-v1", "cognism": "cognism-delete-v1", "lusha"
 # sources) must bump the version, add a "changes" entry and a new digest here; the version bump
 # invalidates approvals of the old revision. A pinned recipient is never edited silently.
 PINNED = {
-    "apollo-delete-v1": (2, "169a7609a3d3b88f875d1cb46ad566e5728c8b47da6e6a27d8e5799f94d9b8db"),
-    "cognism-delete-v1": (1, "14a9e91a695b037547348a0c3ade3214b22e92eeda4711f11d9f43c61a76837e"),
-    "lusha-erasure-v1": (1, "7c8a4a2bfdb6f49c77b890733c0cba27d11c2f34601cfe5df0d25f1ee0230e3c"),
-    "contactout-erasure-v1": (1, "ee4acd6f6b99cc8c011807e44a738a72b4a6c4a2211ed544d70313e75f2002ae"),
+    "apollo-delete-v1": (3, "a2bab66fde2da3fcb3bb96a2128c160c99f2d1b5eccdd9da3d292438e5e8f6e1"),
+    "cognism-delete-v1": (2, "58f136eb7b6a1180e38d20d13aacbbffd59b3541f3ea65f9cc54ba95884510a6"),
+    "lusha-erasure-v1": (2, "a7568860192443eacf181155d51308a3bc77a7b6f746a86fe13e5090b071e7b5"),
+    "contactout-erasure-v1": (2, "315c04712f27a123131717b22e0e0c6fcdd4ba3917963d0e6954d528647fb0a7"),
     "hunter-delete-v1": (3, "97bbd3751451f9690b0d53e18c66ed7b0bd87ad5d840ed80789f3344b2d98106"),
     "self-test-v1": (1, "b1bf2b934208eba92288a5db5a1ff39725daf0db417d62e6ceacbabe5b800943"),
 }

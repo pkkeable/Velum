@@ -13,8 +13,10 @@ execution path. Source dates and the complete templates live in
 | ContactOut erasure | General rights section without an explicit residency condition | [Data-subject policy](https://contactout.com/privacy_data_subjects) | This reading does not establish worldwide entitlement or accepted removal |
 | Hunter deletion | 15 named US states; California excluded; owner-marked professional email | [Policy](https://hunter.io/privacy-policy), [CA notice](https://hunter.io/privacy-policy/california) | Provisional: actual email processing versus redirection to the Claim page is untested |
 
-The contracts were checked October 8–9, 2026. Their 30-day freshness policy pauses
-individual expired routes; dates must not be advanced without re-reading the source.
+Apollo, Cognism, Lusha and ContactOut were re-checked December 3, 2026. Hunter and
+Epsilon keep their October dates and stay paused because their sources changed; see
+the [source reviews](SOURCE_REVIEWS.md). The 30-day freshness policy pauses individual
+expired routes; dates must not be advanced without re-reading the source.
 Do not infer live permission from code presence or a shared privacy address.
 
 Epsilon has a local US manual-preparation flow. PeopleConnect, Acxiom, Whitepages,
@@ -33,10 +35,10 @@ for. User-reported external requests participate in duplicate/overlap review.
 | Route | Level | Checked | Review by |
 | --- | --- | --- | --- |
 | Epsilon | Local preparation | 2026-10-07 | 2026-11-06 |
-| Apollo | Automated simulation | 2026-10-08 | 2026-11-07 |
-| Cognism | Automated simulation | 2026-10-08 | 2026-11-07 |
-| Lusha | Automated simulation | 2026-10-08 | 2026-11-07 |
-| ContactOut | Automated simulation | 2026-10-09 | 2026-11-08 |
+| Apollo | Automated simulation | 2026-12-03 | 2027-01-02 |
+| Cognism | Automated simulation | 2026-12-03 | 2027-01-02 |
+| Lusha | Automated simulation | 2026-12-03 | 2027-01-02 |
+| ContactOut | Automated simulation | 2026-12-03 | 2027-01-02 |
 | Hunter | Automated simulation | 2026-10-09 | 2026-11-08 |
 | PeopleConnect | Research only | 2026-10-07 | 2026-11-06 |
 | Acxiom | Research only | 2026-10-07 | 2026-11-06 |
