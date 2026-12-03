@@ -12,7 +12,7 @@ remains separately gated in [ROADMAP.md](ROADMAP.md).
 - Session-only by default; encrypted saved record is explicit opt-in.
 - Shared names, emails, addresses, phones and current residence; ambiguous choices
   need resolution rather than inference.
-- Five simulated email contracts, per-request review, in-page batch confirmation,
+- Five simulated email contracts (four live; Hunter paused pending [#5](https://github.com/pkkeable/Velum/issues/5)), per-request review, in-page batch confirmation,
   pause/resume, duplicate controls and uncertain-attempt reconciliation.
 - Stored exact disclosures, masked history, attention groups and manual reply tracking.
 - Manual listing matching remains separate from request approval.

@@ -8,7 +8,7 @@ Velum turns one identity into individually reviewed requests and a record of wha
 happened. The local workflow is implemented and exercised with fictional records;
 [automated checks](https://github.com/pkkeable/Velum/actions/workflows/check.yml) back up specific claims.
 
-<a href="https://github.com/pkkeable/Velum/releases/download/<TAG>/velum-demo.gif"><img src="https://github.com/pkkeable/Velum/releases/download/<TAG>/velum-demo.gif" alt="Looping demo of Velum's macOS workspace with the fictional Avery Example identity: a prepared batch, one exact request reviewed and approved, a simulated send and its dated history entry. Fictional data; sending is simulated." width="480"></a>
+<a href="https://github.com/pkkeable/Velum/releases/download/v0.5.2/velum-demo.gif"><img src="https://github.com/pkkeable/Velum/releases/download/v0.5.2/velum-demo.gif" alt="Looping demo of Velum's macOS workspace with the fictional Avery Example identity: four routes ready to prepare, Epsilon and Hunter paused for source review, a built batch and the exact Apollo email prepared for review. Fictional data; nothing is sent." width="720"></a>
 
 > **What's real and what's simulated · technical preview 0.5.2**
 > Reviewing requests and keeping history work locally. Sending to brokers is simulated,

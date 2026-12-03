@@ -1,6 +1,7 @@
 # Coverage and evidence
 
-Five email contracts exist at **automated simulation**. No route is pilot-tested
+Five email contracts exist at **automated simulation**; four are live in the simulation.
+Hunter is paused pending owner decision [#5](https://github.com/pkkeable/Velum/issues/5). No route is pilot-tested
 or maintained live coverage. A simulated provider receipt proves only the local
 execution path. Source dates and the complete templates live in
 [`contracts.py`](../privacy_cleanup/contracts.py); official links are below.
@@ -14,12 +15,13 @@ execution path. Source dates and the complete templates live in
 | Hunter deletion | 15 named US states; California excluded; owner-marked professional email | [Policy](https://hunter.io/privacy-policy), [CA notice](https://hunter.io/privacy-policy/california) | Provisional: actual email processing versus redirection to the Claim page is untested |
 
 Apollo, Cognism, Lusha and ContactOut were re-checked December 3, 2026. Hunter and
-Epsilon keep their October dates and stay paused because their sources changed; see
+Epsilon keep their October dates and stay paused because their sources changed, pending
+owner decisions [#5](https://github.com/pkkeable/Velum/issues/5) and [#6](https://github.com/pkkeable/Velum/issues/6); see
 the [source reviews](SOURCE_REVIEWS.md). The 30-day freshness policy pauses individual
 expired routes; dates must not be advanced without re-reading the source.
 Do not infer live permission from code presence or a shared privacy address.
 
-Epsilon has a local US manual-preparation flow. PeopleConnect, Acxiom, Whitepages,
+Epsilon has a local US manual-preparation flow, paused pending [#6](https://github.com/pkkeable/Velum/issues/6). PeopleConnect, Acxiom, Whitepages,
 PeopleFinders, Spokeo and BeenVerified have incomplete guidance/tracking evidence.
 TruePeopleSearch, FastPeopleSearch and Nuwber remain research candidates. No suitable
 automatic household route is established. Challenges/blocked retrieval and explicit
