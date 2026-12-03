@@ -442,9 +442,12 @@ def serve(sock, worker):
         write_frame(sock, reply)
 
 
-def main(fd, spec):
-    """Entry point used by dispatch.WorkerClient.spawn; the fd is the inherited socket."""
+def main(fd, spec, now=time.time):
+    """Entry point used by dispatch.WorkerClient.spawn; the fd is the inherited socket.
+
+    The app's entry never passes `now`, so the worker reads its own clock for route freshness and
+    the UI process cannot set it. Only tests pin it, to keep fixed contract check dates from aging."""
     transport = transport_for(spec)
     sock = socket.socket(fileno=fd)
     install_guard(transport.http.network)
-    serve(sock, Worker(transport))
+    serve(sock, Worker(transport, now=now))

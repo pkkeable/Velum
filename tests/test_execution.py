@@ -49,6 +49,17 @@ class StubWorker:
         return self.results[min(len(self.envelopes), len(self.results)) - 1]
 
 
+# WorkerClient.spawn gives the real worker no clock, so it judges freshness by today's date. Journeys
+# pin it to the test's date instead, so the fixed check dates in contracts.py never age them out.
+DATED_ENTRY = ("import sys; sys.path.insert(0, sys.argv[1]); from privacy_cleanup.worker import main; "
+               "at = float(sys.argv[4]); main(int(sys.argv[2]), sys.argv[3], now=lambda: at)")
+
+
+def spawn_at(timestamp, spec):
+    """The real worker subprocess, isolated exactly as the app spawns it, judging freshness at `timestamp`."""
+    return WorkerClient._spawn(spec, DATED_ENTRY, repr(float(timestamp)))
+
+
 def synthetic_contract(key, broker, regions=None):
     item = copy.deepcopy(contracts.CONTRACTS[APOLLO])
     item.update(id=key, broker=broker, recipient="privacy@" + broker + ".invalid",
@@ -135,6 +146,32 @@ class WorkerTests(unittest.TestCase):
         capped.sent = 50
         self.assertEqual(capped.handle({"type": "send", "envelope": self.envelope(job_id="7" * 32)})["reason"], "refused_send_cap")
         self.assertEqual(len(transport.messages), 1)
+
+    def test_real_worker_process_refuses_a_route_whose_review_is_due(self):
+        provider = FakeProvider().start(); self.addCleanup(provider.stop)
+        spec = "fake:127.0.0.1:%d" % provider.server_port
+        stale = spawn_at(NOW + 31 * 86400, spec); self.addCleanup(stale.close)
+        self.assertEqual(stale.send(self.envelope()), {"outcome": "not_sent", "reason": "refused_source_review_due"})
+        self.assertTrue(stale.available)  # A refusal is definitive; the worker stays usable.
+        self.assertEqual(provider.received, [])
+        # Control: the same envelope from a worker dated inside the review window is sent.
+        current = spawn_at(NOW, spec); self.addCleanup(current.close)
+        self.assertEqual(current.send(self.envelope())["outcome"], "accepted")
+        self.assertEqual([m["to"] for m in provider.received], [RECIPIENT])
+
+    def test_app_spawned_worker_judges_freshness_by_its_own_clock(self):
+        """WorkerClient.spawn passes no clock. Whatever today's date, the real worker agrees with the
+        contract's freshness at the wall clock: refused once review is due, sent while current."""
+        provider = FakeProvider().start(); self.addCleanup(provider.stop)
+        client = WorkerClient.spawn("fake:127.0.0.1:%d" % provider.server_port); self.addCleanup(client.close)
+        item = contracts.contract(APOLLO)
+        before = contracts.fresh(item, time.time())
+        reply = client.send(self.envelope())
+        after = contracts.fresh(item, time.time())
+        # Two readings differ only if the review date passed during the send; either answer is then right.
+        allowed = {"provider_accepted" if fresh else "refused_source_review_due" for fresh in (before, after)}
+        self.assertIn(reply["reason"], allowed)
+        self.assertEqual(len(provider.received), int(reply["outcome"] == "accepted"))
 
     def test_transport_outcomes_are_classified_conservatively(self):
         provider = FakeProvider(hang_seconds=2).start(); self.addCleanup(provider.stop)
@@ -234,7 +271,7 @@ class ExecutionTests(unittest.TestCase):
 
     def test_end_to_end_with_the_real_worker_process_and_fake_provider(self):
         provider = FakeProvider().start(); self.addCleanup(provider.stop)
-        client = WorkerClient.spawn("fake:127.0.0.1:%d" % provider.server_port); self.addCleanup(client.close)
+        client = spawn_at(self.time, "fake:127.0.0.1:%d" % provider.server_port); self.addCleanup(client.close)
         self.connect(client)
         self.flow_act("plan")
         plan = {p["broker"]: p["state"] for p in self.state()["workflow"]["plan"]}
@@ -272,7 +309,7 @@ class ExecutionTests(unittest.TestCase):
 
     def test_unresponsive_worker_is_uncertain_and_never_reused(self):
         provider = FakeProvider(mode="hang", hang_seconds=3).start(); self.addCleanup(provider.stop)
-        client = WorkerClient.spawn("fake:127.0.0.1:%d" % provider.server_port); self.addCleanup(client.close)
+        client = spawn_at(self.time, "fake:127.0.0.1:%d" % provider.server_port); self.addCleanup(client.close)
         real_send = client.send
         client.send = lambda envelope, timeout=None: real_send(envelope, timeout=1)
         self.connect(client)

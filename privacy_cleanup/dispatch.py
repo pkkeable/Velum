@@ -18,6 +18,9 @@ from .worker import JOB, PROVIDER_ID, SECRET, read_frame, write_frame
 REPLY_TIMEOUT = 45.0  # Worker transport timeout plus margin.
 OUTCOMES = {"accepted", "not_sent", "uncertain"}
 REASON = re.compile(r"[a-z0-9_]{1,40}")
+# The production entry passes no clock: the worker judges route freshness by its own wall clock.
+ENTRY = ("import sys; sys.path.insert(0, sys.argv[1]); "
+         "from privacy_cleanup.worker import main; main(int(sys.argv[2]), sys.argv[3])")
 
 
 class WorkerClient:
@@ -32,12 +35,16 @@ class WorkerClient:
 
     @classmethod
     def spawn(cls, spec):
+        return cls._spawn(spec, ENTRY)
+
+    @classmethod
+    def _spawn(cls, spec, entry, *args):
+        """Start `entry` as the isolated worker. The app always runs ENTRY with no extra arguments;
+        tests reuse this exact isolation with their own entry, such as a worker pinned to a test date."""
         parent, child = socket.socketpair()
         root = str(Path(__file__).resolve().parent.parent)
-        code = ("import sys; sys.path.insert(0, sys.argv[1]); "
-                "from privacy_cleanup.worker import main; main(int(sys.argv[2]), sys.argv[3])")
         try:
-            process = subprocess.Popen([sys.executable, "-I", "-B", "-c", code, root, str(child.fileno()), spec],
+            process = subprocess.Popen([sys.executable, "-I", "-B", "-c", entry, root, str(child.fileno()), spec, *args],
                                        pass_fds=(child.fileno(),), env={}, stdin=subprocess.DEVNULL,
                                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, close_fds=True)
         finally:

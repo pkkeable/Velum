@@ -31,7 +31,7 @@ Review assertions and negative cases, especially for storage, sending and recove
 - Production backup KDF roundtrip: `tests/test_recovery.py::RecoveryTests::test_production_kdf_roundtrip`.
 - Restore interruption/rollback: `tests/test_recovery.py::RecoveryTests::test_restore_overwrite_refusal_and_transaction_rollback`.
 - Old approved/interrupted email history: `tests/test_recovery.py::RecoveryTests::test_existing_approved_email_and_dispatching_history_restore_conservatively`.
-- Full local-worker journey: `tests/test_execution.py::ExecutionTests::test_end_to_end_with_the_real_worker_process_and_fake_provider`.
+- Full local-worker journey: `tests/test_execution.py::ExecutionTests::test_end_to_end_with_the_real_worker_process_and_fake_provider`. It pins the worker's freshness clock to the test date. The app's spawn passes no clock, and the worker then judges freshness by its own wall clock: `tests/test_execution.py::WorkerTests::test_app_spawned_worker_judges_freshness_by_its_own_clock`. A real worker process refuses a route whose review is due: `tests/test_execution.py::WorkerTests::test_real_worker_process_refuses_a_route_whose_review_is_due`.
 - Request rendering, source pinning, jurisdiction, email selection and documented coverage are checked in `tests/test_coverage.py`.
 - UI handler tests in `tests/private_ui.test.cjs` cover stale responses, privacy modes, exact approval and history. They do not establish real-browser accessibility.
 - No telemetry/hosted service/external AI is an architecture restriction checked by source review; tests do not prove absence of all possible network behavior.
