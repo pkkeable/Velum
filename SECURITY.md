@@ -8,8 +8,8 @@ sending require separate boundary review and authorization. No live removal clai
 is made. See the [review scope](docs/SECURITY_REVIEW.md).
 
 Native validation status:
-**narrow native checks run; owner acceptance recorded on the previous release and
-not repeated for this patch**.
+**narrow native checks run.** Owner acceptance was recorded for the previous release
+and has not been repeated for this patch.
 See the [native acceptance procedure](docs/WALKTHROUGH.md#native-macos-acceptance).
 
 ## Reporting a vulnerability

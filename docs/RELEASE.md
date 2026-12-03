@@ -75,8 +75,8 @@ on macOS 27.0.1 / Python 3.12.15:
 
 These builder checks preceded the final tag and do not satisfy owner acceptance
 or separate QA against a final release candidate. Native validation status:
-**narrow native checks run; owner acceptance recorded on the previous release and
-not repeated for this patch**.
+**narrow native checks run.** Owner acceptance was recorded for the previous release
+and has not been repeated for this patch.
 The [native acceptance procedure](WALKTHROUGH.md#native-macos-acceptance)
 defines the acceptance checks and evidence format.
 
