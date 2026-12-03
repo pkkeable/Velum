@@ -4,7 +4,8 @@ permissions:
   contents: read
 jobs:
   offline:
-    runs-on: ubuntu-latest
+    # setup-python ships no Python 3.9 build for ubuntu-latest (26.04); 24.04 keeps the 3.9 lane.
+    runs-on: ubuntu-24.04
     strategy:
       matrix:
         python: ['3.9', '3.13']
