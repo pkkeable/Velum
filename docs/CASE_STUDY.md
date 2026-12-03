@@ -82,11 +82,12 @@ which acceptance is pinned to one source revision and verified separately from t
 builder. I am not claiming verified removals, adoption, time savings or
 independently audited security.
 
-For this portfolio release, the remaining work is owner acceptance and separate
-QA against the final candidate. Before pursuing real use, I would commission
-independent review, resolve route-specific uncertainties and authorize one bounded
-pilot. Its receipts and follow-up evidence would determine whether expansion is
-justified.
+For this portfolio release, I accepted the final candidate's native acceptance
+record, which is attached to the v0.5.2 release. That acceptance is not an
+independent QA rerun or a security audit. Before pursuing real use, I would
+commission independent review, resolve route-specific uncertainties and authorize
+one bounded pilot. Its receipts and follow-up evidence would determine whether
+expansion is justified.
 
 ## For technical reviewers
 

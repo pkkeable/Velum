@@ -60,7 +60,7 @@ on macOS 27.0.1 / Python 3.12.15:
 
 These builder checks preceded the final tag and do not satisfy owner acceptance
 or separate QA against a final release candidate. Native validation status:
-**narrow native checks run; owner acceptance pending**.
+**narrow native checks run; owner acceptance recorded on the v0.5.2 release**.
 The [native acceptance procedure](WALKTHROUGH.md#native-macos-acceptance)
 defines the remaining checks and evidence format.
 
