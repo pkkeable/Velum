@@ -6,10 +6,12 @@ from unittest.mock import patch
 from privacy_cleanup.domain import digest
 from privacy_cleanup.requirements import REQUIREMENTS
 from privacy_cleanup.routes import FIELDS, ROUTES, catalog, route
+from test_coverage import pinned_review_dates
 
 NOW = datetime(2026, 10, 9, tzinfo=timezone.utc).timestamp()  # Latest catalog research date.
 
 
+@pinned_review_dates
 class RequirementsTests(unittest.TestCase):
     def test_each_catalog_broker_has_purpose_evidence_gaps_and_a_next_step(self):
         self.assertEqual(set(ROUTES), set(REQUIREMENTS))
